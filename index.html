@@ -242,6 +242,44 @@ a.os small{font-size:11px;font-weight:600;white-space:nowrap;line-height:1.2}
   #pause{display:none}
 }
 .netze{display:block;margin-top:10px}
+
+/* Alles untereinander: nichts kann sich mehr verdecken */
+#vox .buehne,#shot .buehne{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,1.6vh,18px);padding:80px 12px 14px}
+#vox .buehne>.name,#vox .buehne>h2,#vox .buehne>.roh,#vox .buehne>.sub,#shot .buehne>.name,#shot .buehne>h2,#shot .buehne>.sub{position:static;margin:0;flex:0 0 auto}
+#vox .roh{width:100%;max-width:900px;top:auto;min-height:1.6em}
+.wellen{width:100%;height:clamp(40px,10vh,104px);flex:0 0 auto}
+#vox .szene,#shot .szene{position:relative;left:auto;top:auto!important;flex:0 0 auto;width:min(760px,100%)}
+#vox .sub,#shot .sub{padding:0 56px}
+.ende{height:auto!important;padding:13vh 0 4vh}
+.ende h2,.stores{position:static!important}
+.ende h2{margin:0}
+.linienplatz{height:clamp(56px,13vh,130px)}
+.stores{align-items:stretch}
+#shot .foto{position:static;width:min(300px,84%);flex:0 0 auto}
+@media(max-width:1239px){
+  #shot .foto{position:static;width:min(300px,84%);flex:0 0 auto}
+  #shot .szene{width:min(700px,100%)!important}
+}
+@media(max-width:640px){
+  #vox .buehne>h2,#shot .buehne>h2{font-size:clamp(30px,9.4vw,46px)}
+  #vox .roh{font-size:13px;line-height:1.35;min-height:4.1em;padding:0 8px}
+  #vox .blatt{min-height:104px}
+  .blatt{font-size:14px!important;padding:10px 14px 12px!important}
+  .kopf{padding:8px 14px}.klein{margin-bottom:8px;padding-bottom:5px}.zahl{margin-top:8px}
+  #shot .leiste{display:none}
+  #shot .foto{width:216px;font-size:11px;padding:7px}#shot .foto p{font-size:13px;padding:6px 4px 0}
+  #vox .sub,#shot .sub{font-size:14px;padding:0 52px 0 8px}
+  .mitte{margin-top:10px}
+}
+@media(max-height:760px){
+  #vox .buehne,#shot .buehne{padding-top:74px;gap:5px}
+  #vox .buehne>h2,#shot .buehne>h2{font-size:clamp(28px,6.4vh,64px)}
+  #shot .leiste{display:none}
+  .blatt{padding-top:8px!important;padding-bottom:10px!important}#vox .blatt{min-height:88px}
+  .wellen{height:clamp(34px,7vh,60px)}
+  .zeile{padding:2px 4px}
+}
+@media(max-height:620px){#vox .name,#shot .name,#vox .roh{display:none}}
 </style>
 </head>
 <body>
@@ -279,6 +317,7 @@ a.os small{font-size:11px;font-weight:600;white-space:nowrap;line-height:1.2}
     <p class="name"><i>vox</i>mira</p>
     <h2>Give your keyboard a break.</h2>
     <p class="roh"></p>
+    <div class="wellen" aria-hidden="true"></div>
     <div class="szene">
       <div class="fenster">
         <div class="kopf"><span data-t="mail">New message</span><b>—▢✕</b></div>
@@ -353,6 +392,7 @@ a.os small{font-size:11px;font-weight:600;white-space:nowrap;line-height:1.2}
 
 <section class="ende" id="ende">
   <h2>Choose your shortcut.</h2>
+  <div class="linienplatz" aria-hidden="true"></div>
   <div class="stores">
     <div class="app v"><img class="sym" src="img/voxmira.svg" alt=""><h3><i>vox</i>mira</h3><p data-t="vz">Speak. It types.</p>
       <div class="wahlos"><a class="os" data-app="vox" data-os="win"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 2h9.5v9.5H2zM12.5 2H22v9.5h-9.5zM2 12.5h9.5V22H2zM12.5 12.5H22V22h-9.5z"/></svg></i><small>Windows 10 · 11</small></a><a class="os" data-app="vox" data-os="mac"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.37 12.77c-.03-2.6 2.12-3.84 2.22-3.9-1.21-1.77-3.09-2.01-3.76-2.04-1.6-.16-3.12.94-3.93.94s-2.06-.92-3.39-.89c-1.74.03-3.35 1.01-4.25 2.57-1.81 3.14-.46 7.79 1.3 10.34.86 1.25 1.89 2.65 3.24 2.6 1.3-.05 1.79-.84 3.36-.84s2.01.84 3.39.81c1.4-.03 2.29-1.27 3.14-2.53.99-1.45 1.4-2.85 1.42-2.93-.03-.01-2.73-1.05-2.74-4.13zM13.8 5.14c.71-.87 1.2-2.07 1.06-3.27-1.03.04-2.28.69-3.02 1.55-.66.77-1.24 2-1.09 3.17 1.15.09 2.33-.58 3.05-1.45z"/></svg></i><small>macOS 14+</small></a></div></div>
@@ -422,13 +462,12 @@ function knaeuel(){
 }
 let haelt = false, gehalten = 0;
 function stimme(){
-  const oben = $("#vox .szene").getBoundingClientRect().top;
-  const y = Math.min(H * .345, Math.max(H * .29, oben - 40));
+  const platz = $("#vox .wellen").getBoundingClientRect(), y = platz.top + platz.height / 2;
   const laut = haelt ? 1 : weich(teil(P.vox, .1, .2)) * (1 - weich(teil(P.vox, .66, .75)));
   return reihe(u => {
     const huelle = Math.pow(Math.sin(Math.PI * u), 3);
     const welle = Math.sin(u * 95 - t * 9) * Math.sin(u * 23 + t * 3) * (.65 + .35 * Math.sin(t * 5 + u * 7));
-    return [-20 + (B + 40) * u, y + welle * huelle * laut * Math.min(H * .052, 46)];
+    return [-20 + (B + 40) * u, y + welle * huelle * laut * platz.height * .42];
   });
 }
 function rahmen(){
@@ -446,7 +485,7 @@ function rahmen(){
   return f >= 1 ? eng : eng.map((q, i) => [misch(-30 + (B + 60) * i / (N - 1), q[0], f), misch(o, q[1], f)]);
 }
 function ankunft(){
-  const sr = sek("ende").getBoundingClientRect(), y = sr.top + sr.height * .275;
+  const lp = $("#ende .linienplatz").getBoundingClientRect(), y = lp.top + lp.height / 2;
   return reihe(u => [-20 + (B / 2 + 20) * u, y + Math.sin(u * Math.PI * 2) * H * .03 * (1 - u)]);
 }
 const leer = (y) => () => reihe(u => [-20 + (B + 40) * u, H * y]);
@@ -490,7 +529,7 @@ function linie(){
 /* Fenster kippt beim Scrollen auf einen zu und folgt ein wenig der Maus */
 function kippen(p, el, folgt = 1){
   const a = weich(teil(p, 0, .09));
-  el.style.transform = `translateX(-50%) perspective(1300px) rotateX(${(1 - a) * 40 - my * 5 * folgt}deg) rotateY(${mx * 7 * folgt}deg) scale(${.84 + .16 * a}) translateY(${(1 - a) * 80}px)`;
+  el.style.transform = `perspective(1300px) rotateX(${(1 - a) * 40 - my * 5 * folgt}deg) rotateY(${mx * 7 * folgt}deg) scale(${.84 + .16 * a}) translateY(${(1 - a) * 80}px)`;
 }
 
 /* ---------- Voxmira ---------- */
@@ -540,7 +579,7 @@ function shot(){
       if (stand) abbild(z.offsetLeft - 8, z.offsetTop - 8, z.offsetWidth + 24, z.offsetHeight + 16);
     }
     foto.style.opacity = f;
-    foto.style.transform = `translate(${(1 - f) * -28}vw,${(1 - f) * -14}vh) scale(${1.25 - .25 * f}) rotate(${f * 3}deg)`;
+    foto.style.transform = `translateY(${(1 - f) * -30}px) scale(${1.08 - .08 * f}) rotate(${f * 2}deg)`;
   }
   const s = T(beats.filter(b => p >= b[0]).pop()[1]), sub = $("#shot .sub");
   if (sub.textContent !== s) sub.textContent = s;
@@ -611,7 +650,7 @@ function uebersetzen(){
   $$("#sprachfeld button").forEach(e => e.setAttribute("aria-current", e.dataset.l === lang));
   $$("a[data-recht]").forEach(a => a.title = T(a.dataset.t));
   $$("[data-t]").forEach(e => { e.textContent = T(e.dataset.t); e.dir = "auto"; });
-  storyBauen();
+  storyBauen(); passen();
 }
 const klapp = $("#klapp"), auf = $("#laden");
 auf.onclick = e => { e.stopPropagation(); feld.hidden = true; klapp.hidden = !klapp.hidden; auf.setAttribute("aria-expanded", !klapp.hidden); };
@@ -636,6 +675,19 @@ const seher = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersect
 $$(".karte").forEach((k, i) => { k.style.transitionDelay = (i % 3) * 90 + "ms"; seher.observe(k); k.addEventListener("transitionend", () => k.style.transitionDelay = "0ms"); });
 $$("[data-vorschau]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); a.textContent = "Noch nicht online (Vorschau)"; }));
 
+function passen(){
+  for (const id of ["vox", "shot"]){
+    const b = document.querySelector("#" + id + " .buehne"), z = b.querySelector(".szene");
+    z.style.zoom = 1;
+    const teile = [...b.children].filter(e => e.offsetParent !== null && getComputedStyle(e).position !== "absolute");
+    const gap = parseFloat(getComputedStyle(b).rowGap) || 0, rand = parseFloat(getComputedStyle(b).paddingTop) + parseFloat(getComputedStyle(b).paddingBottom);
+    const braucht = teile.reduce((a, e) => a + e.offsetHeight, 0) + gap * (teile.length - 1) + rand;
+    const zuviel = braucht - b.clientHeight;
+    if (zuviel > 0) z.style.zoom = Math.max(.55, (z.offsetHeight - zuviel - 4) / z.offsetHeight);
+  }
+}
+addEventListener("resize", passen);
+if (document.fonts) document.fonts.ready.then(passen);
 function bild(ms){
   const dt = vorher === null ? 0 : Math.min(.05, (ms - vorher) / 1000);
   vorher = ms; seit += dt; if (!still && !ruhig) t += dt;
